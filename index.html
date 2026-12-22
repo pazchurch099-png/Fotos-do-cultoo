@@ -32,21 +32,21 @@ footer{text-align:center;padding:0 0 34px;color:#a9c4df;font-size:13px}.editor-o
 <div class="line"></div>
 </section>
 <nav class="tabs" aria-label="Seções do site">
-<button class="tab active" data-tab="fotos">Fotos</button><button class="tab" data-tab="videos">Vídeos</button><button class="tab" data-tab="avisos">Avisos</button><button class="tab" data-tab="musicas">Músicas</button>
+<button class="tab" data-tab="fotos">Fotos</button><button class="tab" data-tab="videos">Vídeos</button><button class="tab" data-tab="avisos">Avisos</button><button class="tab active" data-tab="musicas">Músicas</button>
 </nav>
 <section class="panel glass">
-<div class="section-head"><div><h2 id="sectionTitle">Galeria de fotos</h2><p id="sectionDescription">Registros dos nossos momentos de comunhão e celebração.</p></div></div>
+<div class="section-head"><div><h2 id="sectionTitle">Músicas</h2><p id="sectionDescription">Louvores para ouvir e compartilhar.</p></div></div>
 <div class="grid" id="contentGrid"><div class="empty"><div style="font-size:30px;margin-bottom:8px">✦</div><strong>Nenhum conteúdo adicionado ainda</strong><p>O conteúdo desta seção poderá ser gerenciado pelo editor.</p></div></div>
 </section>
 </main>
 <footer id="footerText">Paz Church · Contagem · Todos os direitos reservados</footer>
 </div>
-<div class="editor-overlay" id="overlay" style="display: none;">
+<div class="editor-overlay" id="overlay" style="display: block;">
 <div class="login" id="loginBox" style="display: none;"><h2>Acesso do editor</h2><p class="note">Área de gerenciamento da Paz Church.</p><label for="password">Senha</label><input id="password" type="password" placeholder="Digite a senha"><div class="actions"><button class="btn" id="loginBtn">Entrar</button><button class="btn secondary" id="cancelLogin">Cancelar</button></div><p class="note" id="loginError"></p></div>
 <div class="editor" id="editorBox">
 <div class="editor-head"><div><h2>Editor · Paz Church</h2><div class="note">Personalize o conteúdo do site</div></div><button class="close" id="closeEditor">Fechar ×</button></div>
 <div class="editor-body"><aside class="side" id="editorNav">
-<button class="" data-page="aparencia">Aparência</button><button data-page="textos">Textos</button><button data-page="fotos" class="">Fotos</button><button data-page="videos">Vídeos</button><button data-page="avisos">Avisos</button><button data-page="musicas" class="">Músicas</button><button data-page="config" class="active">Configurações</button>
+<button class="" data-page="aparencia">Aparência</button><button data-page="textos" class="">Textos</button><button data-page="fotos" class="">Fotos</button><button data-page="videos" class="">Vídeos</button><button data-page="avisos" class="">Avisos</button><button data-page="musicas" class="">Músicas</button><button data-page="config" class="active">Configurações</button>
 </aside><div class="editor-content" id="editorContent"><h3>Configurações</h3><p class="note">Os conteúdos e personalizações são salvos no armazenamento local deste navegador. Para transferir as configurações entre dispositivos, exporte um backup e importe-o no outro navegador.</p><div class="actions"><button class="btn" id="exportData">Exportar backup (.json)</button><label class="btn secondary" for="importData">Importar backup</label><input id="importData" type="file" accept="application/json" hidden=""><button class="btn secondary" id="exportHtml">Baixar página HTML atualizada</button><button class="btn" id="publishSite" disabled="">Enviando…</button></div><div class="field full" style="margin-top:18px"><label>Endereço do serviço de publicação</label><input id="publishEndpoint" type="url" placeholder="Cole aqui a URL do serviço seguro"></div><div class="field full"><label>Senha de publicação</label><input id="publishPassword" type="password" autocomplete="off" placeholder="Senha configurada no serviço"></div><p class="note">A senha de publicação é solicitada somente no momento do envio e não é salva no navegador. O token do GitHub ficará protegido no serviço externo, nunca neste HTML. O botão só funcionará depois de configurar o serviço seguro.</p></div></div>
 </div></div>
 <script>
@@ -55,7 +55,7 @@ texts:{tag:"COMUNIDADE · FÉ · CELEBRAÇÃO",eyebrow:"PAZ CHURCH · CONTAGEM",
 theme:{bg1:"#06152f",bg2:"#0b3470",bg3:"#1464a8",accent:"#65c8ff",text:"#f5f9ff",muted:"#b8cce3",radius:22,glow:28,direction:"135deg"},
 items:{fotos:[],videos:[],avisos:[],musicas:[]}
 };
-let data=loadData(),currentTab="fotos",editorPage="aparencia",selectedFrame=2;
+let data={"texts":{"tag":"COMUNIDADE · FÉ · CELEBRAÇÃO","eyebrow":"PAZ CHURCH · CONTAGEM","title":"CULTO DE\nCELEBRAÇÃO","description":"Um tempo para celebrar, adorar e viver tudo aquilo que Deus tem preparado para nós. Seja bem-vindo à Paz Church!","footer":"Paz Church · Contagem · Todos os direitos reservados","tabFotos":"Fotos","tabVideos":"Vídeos","tabAvisos":"Avisos","tabMusicas":"Músicas"},"theme":{"bg1":"#06152f","bg2":"#0b3470","bg3":"#1464a8","accent":"#65c8ff","text":"#f5f9ff","muted":"#b8cce3","radius":22,"glow":28,"direction":"135deg"},"items":{"fotos":[],"videos":[],"avisos":[],"musicas":[]}},currentTab="fotos",editorPage="aparencia",selectedFrame=2;
 function loadData(){try{return {...structuredClone(defaults),...JSON.parse(localStorage.getItem("pazChurchSite")||"{}")}}catch(e){return structuredClone(defaults)}}
 function save(){localStorage.setItem("pazChurchSite",JSON.stringify(data));applyTheme();render()}
 function applyTheme(){let t=data.theme;let r=document.documentElement.style;r.setProperty("--bg1",t.bg1);r.setProperty("--bg2",t.bg2);r.setProperty("--bg3",t.bg3);r.setProperty("--accent",t.accent);r.setProperty("--text",t.text);r.setProperty("--muted",t.muted);r.setProperty("--radius",t.radius+"px");r.setProperty("--glow",`0 18px ${t.glow}px rgba(0,0,0,.28)`);document.body.style.background=`linear-gradient(${t.direction},${t.bg1},${t.bg2},${t.bg3})`;document.getElementById("headerTag").textContent=data.texts.tag;document.getElementById("heroEyebrow").textContent=data.texts.eyebrow;document.getElementById("heroTitle").innerHTML=esc(data.texts.title).replace(/\n/g,"<br>");document.getElementById("heroDescription").textContent=data.texts.description;document.getElementById("footerText").textContent=data.texts.footer;document.querySelector('[data-tab="fotos"]').textContent=data.texts.tabFotos;document.querySelector('[data-tab="videos"]').textContent=data.texts.tabVideos;document.querySelector('[data-tab="avisos"]').textContent=data.texts.tabAvisos;document.querySelector('[data-tab="musicas"]').textContent=data.texts.tabMusicas}
