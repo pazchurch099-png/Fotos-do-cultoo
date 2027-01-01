@@ -17,15 +17,23 @@ export default {async fetch(request,env){
  let body;try{const raw=await request.text();if(raw.length>12000000)return json({error:"Arquivo muito grande. Tente uma foto menor."},413,cors);body=JSON.parse(raw)}catch{return json({error:"Dados inválidos."},400,cors)}
  if(!safeEqual(String(body.password||""),String(env.PUBLISH_PASSWORD)))return json({error:"Senha de publicação incorreta."},401,cors);
  if(url.pathname==="/upload"){
-  if(!env.PAZ_PHOTOS)return json({error:"O bucket R2 ainda não está vinculado ao serviço."},503,cors);
-  const match=/^data:(image\/(?:jpeg|png|webp|gif));base64,([A-Za-z0-9+/=]+)$/.exec(String(body.dataUrl||""));
+  if(!env.GITHUB_TOKEN)return json({error:"Token do GitHub não configurado."},503,cors);
+  const match=/^data:(image\\/(?:jpeg|png|webp|gif));base64,([A-Za-z0-9+/=]+)$/.exec(String(body.dataUrl||""));
   if(!match)return json({error:"Formato de imagem inválido."},400,cors);
   const type=match[1];let binary;try{binary=atob(match[2])}catch{return json({error:"Imagem codificada inválida."},400,cors)}
   const bytes=new Uint8Array(binary.length);for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);
-  if(bytes.byteLength>8500000)return json({error:"Esta foto ainda está muito grande."},413,cors);
-  const ext=type.split("/")[1].replace("jpeg","jpg"),key="photos/"+crypto.randomUUID()+"."+ext;
-  await env.PAZ_PHOTOS.put(key,bytes,{httpMetadata:{contentType:type,cacheControl:"public, max-age=31536000, immutable"},customMetadata:{originalName:String(body.filename||"foto").slice(0,180)}});
-  return json({success:true,key,url:url.origin+"/photo/"+key,downloadUrl:url.origin+"/download/"+key},200,cors);
+  if(bytes.byteLength>8500000)return json({error:"Esta foto ainda está muito grande. Tente uma foto menor."},413,cors);
+  const ext=type.split("/")[1].replace("jpeg","jpg"),path="fotos/"+crypto.randomUUID()+"."+ext;
+  let encoded="";for(let i=0;i<bytes.length;i+=0x8000)encoded+=String.fromCharCode(...bytes.subarray(i,i+0x8000));
+  const owner=env.GITHUB_OWNER||"pazchurch099-png",repo=env.GITHUB_REPO||"Fotos-do-cultoo",branch=env.GITHUB_BRANCH||"main";
+  const api="https://api.github.com/repos/"+owner+"/"+repo+"/contents/"+path;
+  const headers={"Authorization":"Bearer "+env.GITHUB_TOKEN,"Accept":"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28","User-Agent":"PazChurch-Publisher","Content-Type":"application/json"};
+  try{
+   const saved=await fetch(api,{method:"PUT",headers,body:JSON.stringify({message:"Adicionar foto à galeria Paz Church",content:btoa(encoded),branch})});
+   const result=await saved.json();if(!saved.ok)throw Error(result.message||"O GitHub recusou o envio da foto.");
+   const photoUrl="https://raw.githubusercontent.com/"+owner+"/"+repo+"/"+branch+"/"+path;
+   return json({success:true,key:path,url:photoUrl,downloadUrl:photoUrl},200,cors);
+  }catch(e){return json({error:e.message||"Erro ao salvar foto no GitHub."},502,cors)}
  }
  if(url.pathname!=="/")return json({error:"Rota não encontrada."},404,cors);
  if(!env.GITHUB_TOKEN)return json({error:"Token do GitHub não configurado."},503,cors);
