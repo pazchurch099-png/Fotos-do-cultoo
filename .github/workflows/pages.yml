@@ -21,6 +21,16 @@ jobs:
       - name: Baixar arquivos do repositório
         uses: actions/checkout@v4
 
+      - name: Validar JavaScript do site
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const html = fs.readFileSync('index.html', 'utf8');
+          const scripts = [...html.matchAll(/<script\\b[^>]*>([\\s\\S]*?)<\\/script>/gi)];
+          if (!scripts.length) throw new Error('Nenhum script encontrado no index.html');
+          for (const [index, match] of scripts.entries()) new Function(match[1]);
+          console.log('JavaScript validado: ' + scripts.length + ' script(s).');
+          NODE
       - name: Configurar GitHub Pages
         uses: actions/configure-pages@v5
 
