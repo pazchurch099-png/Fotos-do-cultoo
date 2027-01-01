@@ -1,4 +1,4 @@
-/** Paz Church: publisher + Cloudflare R2 photo storage. Secrets: GITHUB_TOKEN, PUBLISH_PASSWORD. R2 binding: PAZ_PHOTOS. */
+/** Paz Church: publisher + Cloudflare R2 photo storage. Upload routing fix 2027-01-01. Secrets: GITHUB_TOKEN, PUBLISH_PASSWORD. R2 binding: PAZ_PHOTOS. */
 export default {async fetch(request,env){
  const url=new URL(request.url),origin=request.headers.get("Origin")||"",allowed=env.ALLOWED_ORIGIN||"https://pazchurch099-png.github.io";
  const cors={"Access-Control-Allow-Origin":allowed,"Access-Control-Allow-Methods":"POST, OPTIONS","Access-Control-Allow-Headers":"Content-Type","Vary":"Origin"};
